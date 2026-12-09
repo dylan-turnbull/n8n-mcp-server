@@ -142,6 +142,17 @@ const setClient = (client: N8nClient) => {
   n8nClient = client;
 };
 
+// Connect at startup when both values are provided in the environment,
+// so the API key does not have to be passed through the 'init-n8n' tool.
+if (process.env.N8N_BASE_URL && process.env.N8N_API_KEY) {
+  if (z.string().url().safeParse(process.env.N8N_BASE_URL).success) {
+    setClient(new N8nClient(process.env.N8N_BASE_URL, process.env.N8N_API_KEY));
+    console.error(`🔗 n8n client configured from environment for ${process.env.N8N_BASE_URL}`);
+  } else {
+    console.error('⚠️ N8N_BASE_URL is not a valid URL - run init-n8n to connect');
+  }
+}
+
 // Register all tools using the create*Tools helpers
 createWorkflowTools(getClient, server);
 createProjectTools(getClient, server);
